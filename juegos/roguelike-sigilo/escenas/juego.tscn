@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://shaders/grabado.gdshader" id="1_grabado"]
+[ext_resource type="Script" path="res://scripts/juego.gd" id="2_juego"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.42, 0.45, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grabado"]
+shader = ExtResource("1_grabado")
+shader_parameter/modo = 1
+shader_parameter/resaltar_color = true
+shader_parameter/papel = Color(0.925, 0.898, 0.82, 1)
+shader_parameter/tinta = Color(0.078, 0.07, 0.09, 1)
+shader_parameter/periodo = 3.0
+shader_parameter/intensidad = 1.0
+
+[node name="Juego" type="Node3D"]
+script = ExtResource("2_juego")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.383, -0.321, 0, 0.643, 0.766, 0.5, -0.663, 0.557, 0, 12, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Camara" type="Camera3D" parent="."]
+fov = 42.0
+
+[node name="PostProceso" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Grabado" type="ColorRect" parent="PostProceso"]
+material = SubResource("ShaderMaterial_grabado")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 20

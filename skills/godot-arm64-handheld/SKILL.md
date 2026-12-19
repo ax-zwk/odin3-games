@@ -1,0 +1,113 @@
+---
+name: godot-arm64-handheld
+description: Use when exporting Godot games to Armada/Odin 3 (ARM64).
+---
+
+# Godot 4 → AYN Odin 3 (Armada OS, ARM64)
+
+## When to Use
+
+Alex wants a game he owns (new or changed) to run on his AYN Odin 3: build, export,
+bundle or hand over a Godot 4 project for Armada OS / ARM64 Linux handhelds.
+
+Alex plays his own games on an AYN Odin 3 running **Armada OS** (Fedora bootc, KDE
+Desktop Mode, ARM64 Steam + FEX/Proton in Game Mode — see
+`references/armada-os-odin3.md`). He wants to **create his own games with AI to
+play**, not buy them: the deliverable is always a playable build for the Odin.
+
+Projects are Godot 4 on his laptop (`godot` from Arch, currently 4.7.2,
+`/usr/bin/godot`), e.g. `~/roguelike-sigilo`, usually built by the laptop's
+`game-engineer-local` profile. A copy of this skill lives on the laptop at
+`~/.hermes/skills/game-dev/godot-odin3-arm64-export/SKILL.md` — keep both in sync.
+
+From the cloud profile the laptop is reached with `terminal(device="user")`.
+`write_file`/`patch` with `device="user"` can be refused (outside
+`HERMES_WRITE_SAFE_ROOT=/opt/data`): edit laptop files with a `python3` heredoc
+through `terminal(device="user")` (write tabs as `\t` in the Python string).
+
+## 1. Smoke-test the project before exporting
+
+```
+cd ~/roguelike-sigilo            # or the game's project dir
+godot --headless --path . --script tests/test_reglas.gd   # project logic tests (if any)
+godot --headless --path . --import                       # refresh import cache before export
+```
+
+## 2. One-time: export templates matching the editor version
+
+```
+godot --version        # e.g. 4.7.2.stable... → GitHub tag 4.7.2-stable
+curl -L -o ~/Downloads/Godot_v4.7.2-stable_export_templates.tpz \
+  https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz   # ~1.2 GB
+mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+unzip -j -o ~/Downloads/Godot_v4.7.2-stable_export_templates.tpz \
+  'templates/linux_release.arm64' 'templates/linux_debug.arm64' \
+  'templates/linux_release.x86_64' 'templates/linux_debug.x86_64' 'templates/version.txt' \
+  -d ~/.local/share/godot/export_templates/4.7.2.stable/
+```
+
+- The directory name must equal the content of `templates/version.txt` (`4.7.2.stable`), or Godot says the templates are missing.
+- `Godot_v<ver>-stable_linux.arm64.zip` (~77 MB) is the arm64 EDITOR — runs natively on the Odin if Alex wants to edit there.
+
+## 3. Export presets
+
+Godot cannot create presets from the CLI. Write `export_presets.cfg` in the project
+root from `templates/export_presets.cfg` (replace `<Game>` and export paths):
+
+- `Linux ARM64 (Odin 3)` → `build/odin/<Game>.arm64`: `platform="Linux"`, `binary_format/architecture="arm64"`, `texture_format/s3tc_bptc=true`, `texture_format/etc2_astc=true`, `binary_format/embed_pck=false`, `exclude_filter="tests/*, capturas/*"`.
+- `Linux x86_64 (prueba local)` → `build/linux-x86_64/<Game>.x86_64`: same but architecture `x86_64` — the local smoke-test build.
+
+## 4. Export and verify
+
+```
+godot --headless --path . --export-release "Linux ARM64 (Odin 3)" build/odin/RoguelikeSigilo.arm64
+godot --headless --path . --export-release "Linux x86_64 (prueba local)" build/linux-x86_64/RoguelikeSigilo.x86_64
+(cd build/linux-x86_64 && timeout 60 ./RoguelikeSigilo.x86_64 --headless -- --demo)   # must exit 0
+file build/odin/RoguelikeSigilo.arm64   # → ELF 64-bit LSB executable, ARM aarch64
+```
+
+- The export writes `<Game>.arm64` (official release template, stripped) **plus** `<Game>.pck` — both must travel together (`embed_pck=false`).
+- Exporting compiles every script; run the x86_64 export headless to prove the packaged `.pck` loads and the scene's `_ready` loop works (Roguelike Sigilo has `-- --demo`; otherwise any `--headless` run returning 0 is enough).
+- No ARM64 runner is needed on the laptop: `file` + the x86_64 smoke test is the verification.
+
+## 5. Rules for Odin-bound game code
+
+- **Gamepad in code**: Godot does not map a pad to custom actions by itself. Register `InputEventJoypadMotion` on `JOY_AXIS_LEFT_X`/`JOY_AXIS_LEFT_Y` (±1.0) for the four move actions and `InputEventJoypadButton` for run (LB + RB) and quit (START) on the same `InputMap` actions the keyboard uses. Steam Input presents the Odin's controls as an Xbox pad and Godot reads it via SDL — no driver work.
+- **Stick deadzone**: `InputMap.add_action(name, 0.2)` only sets deadzone when the action is created; call `InputMap.action_set_deadzone(name, 0.2)` for actions that already exist.
+- **Always a quit path**: no keyboard on the handheld — handle START (`JOY_BUTTON_START`) and Esc in `_unhandled_input` → `get_tree().quit()`.
+- **Renderer**: keep the laptop project on `gl_compatibility`, but launch the Odin build with Vulkan mobile: `--rendering-method mobile --rendering-driver vulkan --fullscreen` (Snapdragon 8 Elite + Mesa Turnip). GL on ARM goes through zink and is the slow/uncertain path; the launcher only falls back to `--rendering-method gl_compatibility` when the Vulkan run exits non-zero.
+- Portrait viewport 640x360 + `stretch/mode="viewport"` scales crisp to the 1080p panel; `--fullscreen` takes the screen in both Desktop and Game Mode.
+- Optional `--captura`-style flags that write to laptop paths are fine if opt-in (only via `--` user args).
+
+## 6. Bundle for the Odin
+
+Everything in `~/Games/odin3/<Game>-odin3/`:
+
+- `<Game>.arm64` (chmod +x) + `<Game>.pck`
+- `jugar.sh` from `templates/jugar.sh` (chmod +x) — accepts `--ventana` to skip fullscreen
+- `<Game>.desktop` (Exec=`sh -c 'cd "$HOME/Games/odin3/<Game>-odin3" && exec ./jugar.sh'`, `Categories=Game;`)
+- `LEEME.txt` in Spanish: the three install steps, controls, the two manual renderer commands
+
+Then `cd ~/Games/odin3 && zip -r ~/Downloads/<Game>-odin3.zip <Game>-odin3`.
+
+## 7. Handing it over
+
+- There is no network route from the laptop to the Odin — don't probe or scan; tell Alex to copy the zip by SD card or USB, or enable SSH on the Odin.
+- On the Odin (Desktop Mode → Konsole):
+
+```
+unzip ~/Downloads/<Game>-odin3.zip -d ~/Games/odin3
+chmod +x ~/Games/odin3/<Game>-odin3/jugar.sh
+~/Games/odin3/<Game>-odin3/jugar.sh
+```
+
+  Extract under `$HOME`, never on an exFAT SD sub-mount (can be `noexec`).
+- Game Mode: Steam (Desktop Mode) → Biblioteca → Agregar juego → "Agregar un juego que no es de Steam" → pick `jugar.sh`.
+- Faster loop if Alex turns on sshd on the Odin: Desktop Mode `sudo systemctl enable --now sshd`, then `scp` the zip from the laptop and run `jugar.sh` over ssh.
+- Be explicit that the ARM64 build was not executed on the Odin unless Alex tried it — say so plainly instead of implying it was tested there.
+
+## Files
+
+- `templates/export_presets.cfg` — working two-preset export config (ARM64 + x86_64 smoke test).
+- `templates/jugar.sh` — Odin launcher: Vulkan mobile first, GL Compatibility fallback.
+- `references/armada-os-odin3.md` — Armada OS / Odin 3 facts, delivery paths, storage gotchas.
