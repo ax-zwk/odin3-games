@@ -25,6 +25,30 @@ From the cloud profile the laptop is reached with `terminal(device="user")`.
 `HERMES_WRITE_SAFE_ROOT=/opt/data`): edit laptop files with a `python3` heredoc
 through `terminal(device="user")` (write tabs as `\t` in the Python string).
 
+## 0. Crear y jugar en el Odin (sin otra computadora)
+
+Alex quiere crear y jugar **directo en el Odin**, sin pasar por la laptop. Todo corre en
+Modo Escritorio → Konsole (Armada trae git, curl, unzip, python3, firefox, distrobox,
+konsole y teclado en pantalla qt6-qtvirtualkeyboard).
+
+- Kit público: https://github.com/ax-zwk/odin3-games → `setup-odin.sh`, `juegos/roguelike-sigilo/`,
+  copia de esta skill en `skills/godot-arm64-handheld/`. Instalación en el Odin (una vez):
+  `curl -fsSL is.gd/odin3games | bash` (redirect a raw `setup-odin.sh`)
+  → Godot 4.7.2 ARM64 en `~/Applications/godot/godot` (+ `godot` por `~/.local/bin`), juego en
+  `~/Games/odin3/roguelike-sigilo/` con `jugar.sh`, skill en `~/.hermes/skills/game-dev/godot-arm64-handheld/`,
+  `.desktop` en el menú de KDE (Roguelike Sigilo · Godot · Crear juego).
+- IA en el Odin: `curl -fsSL is.gd/hermesodin | bash` (= install.sh oficial; soporta linux-arm64
+  con uv aarch64; requiere git, que Armada ya trae) → `hermes setup` (Nous Portal, login en el
+  Firefox del Odin) → `hermes model`. Alternativa sin dependencias: Claude Code
+  `curl -fsSL https://claude.ai/install.sh | bash` (binario ARM64).
+- En el Odin no hace falta exportar ni plantillas de 1.2 GB: `jugar.sh` corre el proyecto directo
+  con el editor-binario: `godot --path <proj> --rendering-method mobile --rendering-driver vulkan --fullscreen`
+  (`GODOT=...` para override; cae a gl_compatibility si el exit code != 0). Una vez:
+  `godot --headless --path <proj> --import` (lo hace `setup-odin.sh`).
+- Crear: `cd ~/Games/odin3 && hermes` y pedir el juego. Cada juego nuevo en su carpeta
+  `~/Games/odin3/<juego>/` con su `jugar.sh`; Modo Juego: Steam → Agregar juego no-Steam → `jugar.sh`.
+- Publicar cambios al kit: commit + push con la cuenta gh `ax-zwk` (cloud logueado; laptop no).
+
 ## 1. Smoke-test the project before exporting
 
 ```
@@ -92,6 +116,7 @@ Then `cd ~/Games/odin3 && zip -r ~/Downloads/<Game>-odin3.zip <Game>-odin3`.
 
 ## 7. Handing it over
 
+- ¿Sin laptop? Usá la sección 0 (kit on-device): el Odin baja todo solo.
 - There is no network route from the laptop to the Odin — don't probe or scan; tell Alex to copy the zip by SD card or USB, or enable SSH on the Odin.
 - On the Odin (Desktop Mode → Konsole):
 
