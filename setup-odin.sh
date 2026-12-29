@@ -85,7 +85,7 @@ cat > "$APPS/crear-juego.desktop" <<EOF
 Type=Application
 Name=Crear juego (Hermes en ~/Games/odin3)
 Comment=Abre la terminal en ~/Games/odin3 y arranca Hermes
-Exec=konsole --workdir $GAMES
+Exec=konsole --workdir $GAMES --hold -e bash -lc "hermes"
 Terminal=false
 Categories=Development;
 Icon=utilities-terminal
