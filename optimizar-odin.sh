@@ -68,11 +68,13 @@ uso() {
   cat <<'EOF'
 optimizar-odin.sh — Odin 3 (Armada OS) listo para Hermes Agent + crear juegos
 
-  bash optimizar-odin.sh              aplica: arranque a Escritorio, Hermes en autostart,
-                                               modo táctil y acceso "Crear juego" con hermes
-  bash optimizar-odin.sh --estado      muestra cómo está configurado
-  bash optimizar-odin.sh --revertir    deshace (restaura lo que había antes)
-  bash optimizar-odin.sh --ayuda       esto
+  odin3-optimizar              aplica: arranque a Escritorio, Hermes en autostart,
+                                        modo táctil y acceso "Crear juego" con hermes
+  odin3-optimizar --estado      muestra cómo está configurado
+  odin3-optimizar --revertir    deshace (restaura lo que había antes)
+  odin3-optimizar --ayuda       esto
+
+(Es la copia que queda en ~/.local/bin después de correrlo una vez por curl.)
 
 Si venís por curl:  curl -fsSL <url> | bash            (o: ... | bash -s -- --revertir)
 EOF
