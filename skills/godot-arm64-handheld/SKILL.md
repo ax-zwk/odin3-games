@@ -15,15 +15,19 @@ Desktop Mode, ARM64 Steam + FEX/Proton in Game Mode — see
 `references/armada-os-odin3.md`). He wants to **create his own games with AI to
 play**, not buy them: the deliverable is always a playable build for the Odin.
 
-Projects are Godot 4 on his laptop (`godot` from Arch, currently 4.7.2,
-`/usr/bin/godot`), e.g. `~/roguelike-sigilo`, usually built by the laptop's
-`game-engineer-local` profile. A copy of this skill lives on the laptop at
-`~/.hermes/skills/game-dev/godot-odin3-arm64-export/SKILL.md` — keep both in sync.
+Projects are Godot 4: `~/roguelike-sigilo` on the laptop (`godot` 4.7.2 from Arch,
+`/usr/bin/godot`, usually built by the laptop's `game-engineer-local` profile) and
+`~/Games/odin3/<juego>/` on the Odin (on-device kit, section 0). The laptop copy of this
+skill lives at `~/.hermes/skills/game-dev/godot-arm64-handheld/SKILL.md` (same name;
+refreshed from the GitHub repo's `skills/` dir) — keep both in sync.
 
-From the cloud profile the laptop is reached with `terminal(device="user")`.
+From the cloud profile `terminal(device="user")` is whichever machine is running Hermes
+Desktop for Alex right now: the laptop (Arch/Omarchy) **or the Odin itself** when he
+chats from Hermes Desktop there. Check first: `hostname; uname -m` → `armada` + `aarch64`
+means the Odin (home `/var/home/armada`, Godot at `~/Applications/godot/godot`).
 `write_file`/`patch` with `device="user"` can be refused (outside
-`HERMES_WRITE_SAFE_ROOT=/opt/data`): edit laptop files with a `python3` heredoc
-through `terminal(device="user")` (write tabs as `\t` in the Python string).
+`HERMES_WRITE_SAFE_ROOT=/opt/data`): write the file with a heredoc through
+`terminal(device="user")` (write tabs as `\t` in the Python string).
 
 ## 0. Crear y jugar en el Odin (sin otra computadora)
 
@@ -45,6 +49,29 @@ konsole y teclado en pantalla qt6-qtvirtualkeyboard).
   con el editor-binario: `godot --path <proj> --rendering-method mobile --rendering-driver vulkan --fullscreen`
   (`GODOT=...` para override; cae a gl_compatibility si el exit code != 0). Una vez:
   `godot --headless --path <proj> --import` (lo hace `setup-odin.sh`).
+- Verificado en el Odin (Godot 4.7.2): el editor-binario ARM64 oficial corre en Modo
+  Escritorio y el proyecto se juega así (Vulkan mobile, Turnip; ~42% CPU, ~350 MB RSS);
+  el mando aparece como `AYN Odin3 Gamepad` + `Microsoft X-Box 360 pad 0`. Smoke test sin
+  GPU: `godot --headless --path <proj> --quit-after 180` (exit 0, sin errores en consola).
+  `computer_use(device="user")` captura la ventana del juego y sirve para confirmar que
+  dibuja.
+- Apps en Steam Big Picture / Modo Juego: `references/armada-os-odin3.md` (§ Adding a
+  shortcut without the UI) y `scripts/steam_shortcut.py` (agrega shortcuts no-Steam en
+  `shortcuts.vdf` sin la UI; Hermes Desktop = `hermes desktop --skip-build`).
+- Interfaz lista para Hermes + juegos (29/12/26): `curl -fsSL is.gd/odin3ui | bash`
+  (= `optimizar-odin.sh` del repo; queda en `~/.local/bin/odin3-optimizar` con `--estado` /
+  `--revertir`, respaldos en `~/.local/state/odin3-opt`). Deja: (1) arranque en Modo Escritorio
+  (`steamosctl set-default-login-mode desktop`; Armada lee `default_login_mode = "Desktop"` en
+  `~/.config/steamos-manager/state.toml` en cada boot; fallback: editar ese TOML),
+  (2) Hermes Desktop en autostart (`~/.config/autostart/hermes-desktop.desktop`, Exec
+  `hermes desktop --skip-build`), (3) modo táctil (`kwriteconfig6 --file kwinrc --group Input
+  --key TabletMode --notify on`), (4) el `.desktop` "Crear juego" lanza de verdad
+  `konsole --workdir ~/Games/odin3 --hold -e <hermes>` (antes solo abría Konsole).
+- Datos de Armada útiles: el escritorio ya arranca al 150 % (1080/7.2 = 720 px lógicos);
+  teclado en pantalla automático al tocar un campo (plasma-keyboard); SELECT 1 s en el splash →
+  Escritorio por ese boot; "Return to Game Mode" = `steamos-session-select gamescope`;
+  Nested Desktop (Armada Store → Applications) mete el escritorio como juego no-Steam;
+  Plasma Mobile se elige en Armada Control → Settings (no conviene para Hermes Desktop + Godot).
 - Crear: `cd ~/Games/odin3 && hermes` y pedir el juego. Cada juego nuevo en su carpeta
   `~/Games/odin3/<juego>/` con su `jugar.sh`; Modo Juego: Steam → Agregar juego no-Steam → `jugar.sh`.
 - Publicar cambios al kit: commit + push con la cuenta gh `ax-zwk` (cloud logueado; laptop no).
@@ -135,4 +162,5 @@ chmod +x ~/Games/odin3/<Game>-odin3/jugar.sh
 
 - `templates/export_presets.cfg` — working two-preset export config (ARM64 + x86_64 smoke test).
 - `templates/jugar.sh` — Odin launcher: Vulkan mobile first, GL Compatibility fallback.
-- `references/armada-os-odin3.md` — Armada OS / Odin 3 facts, delivery paths, storage gotchas.
+- `references/armada-os-odin3.md` — Armada OS / Odin 3 facts, delivery paths, storage gotchas, Steam shortcuts + Hermes on-device notes.
+- `scripts/steam_shortcut.py` — lista/agrega shortcuts no-Steam en `shortcuts.vdf` (autodetecta el userdata, hace backup).
