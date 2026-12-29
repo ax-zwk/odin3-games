@@ -2,9 +2,9 @@
 # optimizar-odin.sh — deja el AYN Odin 3 (Armada OS) listo para Hermes Agent + crear juegos.
 #
 # Uso (en el Odin, Modo Escritorio -> Konsole):
-#   curl -fsSL https://raw.githubusercontent.com/ax-zwk/odin3-games/main/optimizar-odin.sh | bash
-#   bash optimizar-odin.sh --estado      # ver cómo está configurado
-#   bash optimizar-odin.sh --revertir    # deshacer (deja todo como estaba)
+#   curl -fsSL is.gd/odin3ui | bash        (= raw.githubusercontent.com/ax-zwk/odin3-games/main/optimizar-odin.sh)
+#   odin3-optimizar --estado               # ver cómo está configurado (queda copiado en ~/.local/bin)
+#   odin3-optimizar --revertir             # deshacer (deja todo como estaba)
 #
 # Qué hace (reversible; guarda el valor anterior en ~/.local/state/odin3-opt):
 #   1. Encendido -> Modo Escritorio (steamosctl set-default-login-mode desktop)

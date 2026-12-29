@@ -42,7 +42,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 En el Odin (Modo Escritorio → Konsole), una vez:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ax-zwk/odin3-games/main/optimizar-odin.sh | bash
+curl -fsSL is.gd/odin3ui | bash
 ```
 
 Eso deja (todo reversible; respaldos en `~/.local/state/odin3-opt`):
@@ -54,8 +54,8 @@ Eso deja (todo reversible; respaldos en `~/.local/state/odin3-opt`):
 | **Modo táctil** de Plasma (controles más grandes) | `kwinrc` → `Input/TabletMode=on` |
 | El acceso **«Crear juego»** lanza `hermes` de verdad en `~/Games/odin3` | `~/.local/share/applications/crear-juego.desktop` |
 
-Volver atrás: `bash optimizar-odin.sh --revertir` (por curl: `... | bash -s -- --revertir`).
-Ver cómo está: `bash optimizar-odin.sh --estado`.
+El script queda copiado en `~/.local/bin/odin3-optimizar`: `odin3-optimizar --estado` o
+`odin3-optimizar --revertir` para volver atrás.
 
 A mano, lo mismo:
 
